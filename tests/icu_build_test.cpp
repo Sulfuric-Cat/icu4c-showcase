@@ -5,6 +5,7 @@
 #include <string>
 
 #include <unicode/locid.h>
+#include <unicode/measunit.h>
 #include <unicode/numberformatter.h>
 #include <unicode/uchar.h>
 #include <unicode/uclean.h>
@@ -41,6 +42,23 @@ int main() {
         icu::number::NumberFormatter::withLocale(icu::Locale("de")).formatDouble(1234567.5, status).toString(status);
     CHECK(U_SUCCESS(status));
     CHECK_EQ(showcase::to_utf8(formatted), std::string("1.234.567,5"));
+
+    // delete[] on arrays of ICU objects. Clang 22 with the MSVC ABI
+    // miscompiles this without the workaround in cmake/ICU.cmake (it frees
+    // a pointer to the first element); a debug CRT then aborts right here.
+    icu::UnicodeString* strings = new icu::UnicodeString[3];
+    strings[2] = u"x";
+    delete[] strings;
+    // The same thing inside ICU: usage-based formatting keeps a
+    // LocalArray<MeasureUnit>.
+    status = U_ZERO_ERROR;
+    const icu::UnicodeString distance = icu::number::NumberFormatter::withLocale(icu::Locale("de"))
+                                            .unit(icu::MeasureUnit::getMeter())
+                                            .usage("road")
+                                            .formatDouble(1500, status)
+                                            .toString(status);
+    CHECK(U_SUCCESS(status));
+    CHECK(showcase::to_utf8(distance).find("km") != std::string::npos);
 
     // io library.
     char16_t buffer[32];

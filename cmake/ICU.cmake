@@ -198,6 +198,43 @@ foreach(_icu_component IN ITEMS common i18n io)
 endforeach()
 
 # -----------------------------------------------------------------------------
+# CLANG-CL 22 AND delete[]
+# -----------------------------------------------------------------------------
+# Clang 22 started to emit MSVC-style "vector deleting destructors". In
+# 22.1.3 (the version shipped with Visual Studio 18.12) this miscompiles
+#
+#     delete[] array_of_T;
+#
+# when T has a virtual destructor defined in another translation unit and a
+# class-level operator delete[] - which describes every ICU class, because
+# they derive from UMemory. The generated code calls operator delete with a
+# pointer to the first ELEMENT instead of operator delete[] with the start of
+# the allocation. ICU does this internally (for example LocalArray<MeasureUnit>
+# in usage-based number formatting), and so does any user code that writes
+# "delete[] unicodeStrings". A debug CRT stops with "_CrtIsValidHeapPointer";
+# a release build silently corrupts the heap.
+#
+# -fclang-abi-compat=21 selects Clang 21's code generation for this (the
+# compiler loops over the destructors and calls operator delete[] itself),
+# which is correct. Caller and callee must use the same scheme, so the option
+# is a PUBLIC requirement of the ICU targets: it reaches ICU's own sources and
+# every target that links ICU.
+#
+# MSVC and Clang with the Itanium ABI (Linux, macOS) are not affected. A
+# regression check is in tests/icu_build_test.cpp; remove this block when a
+# fixed Clang makes that test pass without it.
+set(_icu_clang_abi_compat_option "")
+if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC"
+   AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 22)
+    if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+        set(_icu_clang_abi_compat_option "/clang:-fclang-abi-compat=21")    # clang-cl spelling
+    else()
+        set(_icu_clang_abi_compat_option "-fclang-abi-compat=21")           # clang++ targeting MSVC
+    endif()
+    message(STATUS "ICU: Clang ${CMAKE_CXX_COMPILER_VERSION} with the MSVC ABI: adding ${_icu_clang_abi_compat_option} (delete[] workaround)")
+endif()
+
+# -----------------------------------------------------------------------------
 # Helpers
 # -----------------------------------------------------------------------------
 
@@ -270,6 +307,11 @@ function(_icu_add_core_libraries suffix type with_io)
         PRIVATE "${ICU_SOURCE_DIR}/common"
         PUBLIC  "$<BUILD_INTERFACE:${ICU_INCLUDE_DIR}>")
     target_link_libraries(icuuc${suffix} PUBLIC Threads::Threads ${CMAKE_DL_LIBS})
+    if(_icu_clang_abi_compat_option)
+        # PUBLIC: see "CLANG-CL 22 AND delete[]" below. Everything that links
+        # ICU, including the consumer's own code, must agree on this.
+        target_compile_options(icuuc${suffix} PUBLIC "${_icu_clang_abi_compat_option}")
+    endif()
     if(WIN32)
         target_link_libraries(icuuc${suffix} PUBLIC advapi32)
     elseif(NOT APPLE)
