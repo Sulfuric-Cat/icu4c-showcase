@@ -175,7 +175,8 @@ output, line breaking, the glyph atlas, ParagraphLayout and hb-icu. They need no
 (`tests/check.hpp`).
 
 CI (GitHub Actions) builds and tests `windows-vs2026-clangcl`, `windows-vs2026-msvc`, `linux-gcc`,
-`linux-clang` and `macos-clang`, builds `windows-vs2026-clangcl-arm64`, and runs the dependency checks above.
+`linux-clang`, `macos-clang` and `windows-ninja-clangcl`, builds `windows-vs2026-clangcl-arm64`, and runs the
+dependency checks above.
 
 ## Third-party licenses
 

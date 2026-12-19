@@ -62,6 +62,24 @@ jobs:
       - name: Build (Release)
         run: cmake --build --preset windows-vs2026-clangcl-arm64-release
 
+  # Ninja Multi-Config with clang-cl. Unlike the Visual Studio generator, Ninja
+  # needs the compiler environment set up first, so everything runs inside the
+  # VS developer command prompt (VsDevCmd.bat), as the preset's name says.
+  windows-ninja:
+    name: windows-ninja-clangcl
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure, build (Release) and test in the VS developer environment
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set "VSROOT=%%i"
+          call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 || exit /b 1
+          where clang-cl ninja cmake
+          cmake --preset windows-ninja-clangcl || exit /b 1
+          cmake --build --preset windows-ninja-clangcl-release || exit /b 1
+          ctest --preset windows-ninja-clangcl-test || exit /b 1
+
   # ---------------------------------------------------------------------------
   # Linux: GCC and Clang.
   # ---------------------------------------------------------------------------
