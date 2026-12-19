@@ -47,7 +47,7 @@ const std::vector<Tab>& tabs() {
         {"Security & IDN", demo::draw_security_panel},
         {"I/O", demo::draw_io_panel},
         {"Data internals", demo::draw_internals_panel},
-#ifdef ICU_SHOWCASE_WITH_LAYOUT_TABS
+#ifdef ICU_SHOWCASE_WITH_LAYOUT
         {"Paragraph Layout", demo::draw_paragraph_layout_panel},
         {"Text pipeline", demo::draw_text_pipeline_panel},
         {"hb-icu", demo::draw_hb_icu_panel},

@@ -21,9 +21,14 @@
 namespace app {
 
 static Fonts g_fonts;
+static std::string g_directory;
 
 const Fonts& fonts() {
     return g_fonts;
+}
+
+const std::string& font_directory() {
+    return g_directory;
 }
 
 static bool exists(const std::string& path) {
@@ -36,6 +41,7 @@ static bool exists(const std::string& path) {
 Fonts load_fonts(const std::string& directory, float size_pixels) {
     ImGuiIO& io = ImGui::GetIO();
     Fonts result;
+    g_directory = directory;
 
     // --- UI font: Noto Sans first, the other scripts merged after it --------
     const std::string base = directory + "/NotoSans-Regular.ttf";

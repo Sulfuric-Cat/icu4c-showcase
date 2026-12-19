@@ -53,6 +53,25 @@ icu_add_resource_bundle(showcase_bundle
     LOCALES root en ko ja ar)
 add_dependencies(showcase_demos showcase_bundle)
 
+# --- text layout: reusable renderer + the layout demos --------------------------
+if(ICU_SHOWCASE_WITH_LAYOUT)
+    # src/textrender without imgui_text.cpp has no ImGui / OpenGL dependency.
+    add_library(showcase_textrender STATIC
+        textrender/font.cpp
+        textrender/text_layout.cpp
+        textrender/glyph_atlas.cpp)
+    target_link_libraries(showcase_textrender PUBLIC
+        showcase_options ICU::uc harfbuzz::icu harfbuzz::harfbuzz Freetype::Freetype)
+
+    add_library(showcase_layout_demos STATIC
+        demos/layout/paragraph_layout.cpp
+        demos/layout/text_pipeline.cpp
+        demos/layout/hb_icu.cpp)
+    target_link_libraries(showcase_layout_demos PUBLIC showcase_textrender showcase_common ICU::lx)
+    target_compile_definitions(showcase_layout_demos PRIVATE
+        "ICU_SHOWCASE_HARFBUZZ_UNICODE_VERSION=\"${HARFBUZZ_UNICODE_VERSION}\"")
+endif()
+
 # --- application ---------------------------------------------------------------
 if(ICU_SHOWCASE_BUILD_APP)
     set(SHOWCASE_PANEL_SOURCES
@@ -79,8 +98,11 @@ if(ICU_SHOWCASE_BUILD_APP)
         "ICU_SHOWCASE_FONT_DIR=\"${ICU_SHOWCASE_FONT_DIR}\""
         "ICU_SHOWCASE_BUNDLE_DIR=\"${ICU_SHOWCASE_BUNDLE_DIR}\"")
     if(ICU_SHOWCASE_WITH_LAYOUT)
-        # libpng is only used to save --screenshot files as PNG.
-        target_link_libraries(icu4c-showcase PRIVATE PNG::PNG)
+        target_sources(icu4c-showcase PRIVATE
+            textrender/imgui_text.cpp           # the only ImGui / OpenGL part of the renderer
+            demos/layout/layout_panel.cpp)
+        # libpng is used directly only to save --screenshot files as PNG.
+        target_link_libraries(icu4c-showcase PRIVATE showcase_layout_demos PNG::PNG)
         target_compile_definitions(icu4c-showcase PRIVATE ICU_SHOWCASE_HAS_PNG ICU_SHOWCASE_WITH_LAYOUT)
     endif()
     set_property(DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY VS_STARTUP_PROJECT icu4c-showcase)

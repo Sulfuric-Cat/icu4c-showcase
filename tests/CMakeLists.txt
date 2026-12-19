@@ -20,4 +20,8 @@ showcase_add_test(transform_test transform_test.cpp)
 if(ICU_SHOWCASE_WITH_LAYOUT)
     showcase_add_test(layout_build_test layout_build_test.cpp
         LIBRARIES ICU::lx harfbuzz::icu harfbuzz::harfbuzz Freetype::Freetype PNG::PNG ZLIB::ZLIB)
+    # The layout pipeline's run and glyph output, the glyph atlas and
+    # ParagraphLayout, using the downloaded Noto fonts. No window needed.
+    showcase_add_test(layout_test layout_test.cpp LIBRARIES showcase_layout_demos)
+    target_compile_definitions(layout_test PRIVATE "ICU_SHOWCASE_FONT_DIR=\"${ICU_SHOWCASE_FONT_DIR}\"")
 endif()

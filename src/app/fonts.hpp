@@ -18,4 +18,8 @@ Fonts load_fonts(const std::string& directory, float size_pixels);
 
 const Fonts& fonts();
 
+// The directory given to load_fonts(); the layout tabs load the same files
+// again through FreeType for the HarfBuzz pipeline.
+const std::string& font_directory();
+
 }  // namespace app

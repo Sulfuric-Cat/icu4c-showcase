@@ -7,6 +7,8 @@
 #   Freetype::Freetype   FreeType  (static; zlib, libpng and HarfBuzz enabled)
 #   harfbuzz::harfbuzz   HarfBuzz  (static; hb-ft enabled)
 #   harfbuzz::icu        hb-icu    (static; links harfbuzz::harfbuzz + ICU::uc)
+# VARIABLES
+#   FREETYPE_VERSION, HARFBUZZ_VERSION, HARFBUZZ_UNICODE_VERSION
 # NEEDS
 #   ZLIB::ZLIB, PNG::PNG, ICU::uc  (cmake/ZLIB.cmake, PNG.cmake, ICU.cmake)
 #
@@ -308,5 +310,14 @@ add_library(Freetype::Freetype ALIAS freetype)
 add_library(harfbuzz::harfbuzz ALIAS harfbuzz)
 add_library(harfbuzz::icu      ALIAS harfbuzz-icu)
 
+# HARFBUZZ_UNICODE_VERSION: the Unicode version of HarfBuzz's built-in
+# character tables. HarfBuzz has no API for it; the generated table file says
+# it in a comment ("... on file with this description: Unicode 18.0.0").
+set(HARFBUZZ_UNICODE_VERSION "unknown")
+file(STRINGS "${harfbuzz_SOURCE_DIR}/src/hb-ucd-table.hh" _harfbuzz_ucd_line REGEX "Unicode [0-9]+\\.[0-9]+" LIMIT_COUNT 1)
+if(_harfbuzz_ucd_line MATCHES "Unicode ([0-9]+\\.[0-9]+(\\.[0-9]+)?)")
+    set(HARFBUZZ_UNICODE_VERSION "${CMAKE_MATCH_1}")
+endif()
+
 message(STATUS "FreeType: ${FREETYPE_VERSION} from source (static; zlib, libpng, HarfBuzz)")
-message(STATUS "HarfBuzz: ${HARFBUZZ_VERSION} from source (static; FreeType, ICU)")
+message(STATUS "HarfBuzz: ${HARFBUZZ_VERSION} from source (static; FreeType, ICU; built-in tables: Unicode ${HARFBUZZ_UNICODE_VERSION})")
