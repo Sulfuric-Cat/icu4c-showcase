@@ -1,0 +1,19 @@
+Run the glad generator with Python's isolated mode (-I).
+
+Without -I the interpreter honours PYTHONPATH and other PYTHON* environment
+variables and adds the working directory to sys.path, so modules from the
+developer's environment could leak into the build. With -I, glad's own
+package is found through a .pth file that cmake/Glad.cmake writes into the
+private interpreter (see icu_showcase_python_add_path in cmake/Python.cmake).
+
+--- a/cmake/GladConfig.cmake
++++ b/cmake/GladConfig.cmake
+@@ -245,7 +245,7 @@
+         COMMAND ${CMAKE_COMMAND} -E remove_directory ${GLAD_DIR}
+         COMMAND ${CMAKE_COMMAND} -E make_directory   ${GLAD_DIR}
+         COMMAND echo Generating with args ${GLAD_ARGS}
+-        COMMAND ${Python_EXECUTABLE} -m glad ${GLAD_ARGS}
++        COMMAND ${Python_EXECUTABLE} -I -m glad ${GLAD_ARGS}
+         COMMAND echo Writing ${GLAD_ARGS_PATH}
+         COMMAND echo ${GLAD_ARGS} > ${GLAD_ARGS_PATH}
+         WORKING_DIRECTORY $<$<BOOL:${GLAD_SOURCES_DIR}>:${GLAD_SOURCES_DIR}>
