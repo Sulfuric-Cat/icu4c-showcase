@@ -1,0 +1,110 @@
+{
+  "version": 10,
+  "cmakeMinimumRequired": { "major": 4, "minor": 2, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    },
+    {
+      "name": "windows-vs2026-base",
+      "hidden": true,
+      "inherits": "base",
+      "generator": "Visual Studio 18 2026",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": {
+        "CMAKE_VS_GLOBALS": "UseMultiToolTask=true;EnforceProcessCountAcrossBuilds=true"
+      }
+    },
+    {
+      "name": "windows-vs2026-clangcl",
+      "displayName": "Windows, VS 2026, ClangCL, x64 (primary)",
+      "inherits": "windows-vs2026-base",
+      "architecture": "x64",
+      "toolset": "ClangCL"
+    },
+    {
+      "name": "windows-vs2026-msvc",
+      "displayName": "Windows, VS 2026, MSVC v145, x64",
+      "inherits": "windows-vs2026-base",
+      "architecture": "x64"
+    },
+    {
+      "name": "windows-vs2026-clangcl-arm64",
+      "displayName": "Windows, VS 2026, ClangCL, ARM64 (cross build on x64 hosts)",
+      "inherits": "windows-vs2026-base",
+      "architecture": "ARM64",
+      "toolset": "ClangCL"
+    },
+    {
+      "name": "windows-ninja-clangcl",
+      "displayName": "Windows, Ninja Multi-Config, clang-cl (run from a VS Developer Prompt)",
+      "inherits": "base",
+      "generator": "Ninja Multi-Config",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl"
+      }
+    },
+    {
+      "name": "linux-gcc",
+      "displayName": "Linux, Ninja Multi-Config, GCC",
+      "inherits": "base",
+      "generator": "Ninja Multi-Config",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++"
+      }
+    },
+    {
+      "name": "linux-clang",
+      "displayName": "Linux, Ninja Multi-Config, Clang",
+      "inherits": "base",
+      "generator": "Ninja Multi-Config",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+    {
+      "name": "macos-clang",
+      "displayName": "macOS, Ninja Multi-Config, Apple Clang",
+      "inherits": "base",
+      "generator": "Ninja Multi-Config",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "windows-vs2026-clangcl-debug",         "configurePreset": "windows-vs2026-clangcl",       "configuration": "Debug" },
+    { "name": "windows-vs2026-clangcl-release",       "configurePreset": "windows-vs2026-clangcl",       "configuration": "Release" },
+    { "name": "windows-vs2026-msvc-debug",            "configurePreset": "windows-vs2026-msvc",          "configuration": "Debug" },
+    { "name": "windows-vs2026-msvc-release",          "configurePreset": "windows-vs2026-msvc",          "configuration": "Release" },
+    { "name": "windows-vs2026-clangcl-arm64-debug",   "configurePreset": "windows-vs2026-clangcl-arm64", "configuration": "Debug" },
+    { "name": "windows-vs2026-clangcl-arm64-release", "configurePreset": "windows-vs2026-clangcl-arm64", "configuration": "Release" },
+    { "name": "windows-ninja-clangcl-debug",          "configurePreset": "windows-ninja-clangcl",        "configuration": "Debug" },
+    { "name": "windows-ninja-clangcl-release",        "configurePreset": "windows-ninja-clangcl",        "configuration": "Release" },
+    { "name": "linux-gcc-debug",                      "configurePreset": "linux-gcc",                    "configuration": "Debug" },
+    { "name": "linux-gcc-release",                    "configurePreset": "linux-gcc",                    "configuration": "Release" },
+    { "name": "linux-clang-debug",                    "configurePreset": "linux-clang",                  "configuration": "Debug" },
+    { "name": "linux-clang-release",                  "configurePreset": "linux-clang",                  "configuration": "Release" },
+    { "name": "macos-clang-debug",                    "configurePreset": "macos-clang",                  "configuration": "Debug" },
+    { "name": "macos-clang-release",                  "configurePreset": "macos-clang",                  "configuration": "Release" }
+  ],
+  "testPresets": [
+    { "name": "test-base", "hidden": true, "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "windows-vs2026-clangcl-test", "inherits": "test-base", "configurePreset": "windows-vs2026-clangcl" },
+    { "name": "windows-vs2026-msvc-test",    "inherits": "test-base", "configurePreset": "windows-vs2026-msvc" },
+    { "name": "windows-ninja-clangcl-test",  "inherits": "test-base", "configurePreset": "windows-ninja-clangcl" },
+    { "name": "linux-gcc-test",              "inherits": "test-base", "configurePreset": "linux-gcc" },
+    { "name": "linux-clang-test",            "inherits": "test-base", "configurePreset": "linux-clang" },
+    { "name": "macos-clang-test",            "inherits": "test-base", "configurePreset": "macos-clang" }
+  ]
+}

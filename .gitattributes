@@ -1,0 +1,5 @@
+# Patch files are applied to LF sources with "git apply"; a CRLF checkout
+# (core.autocrlf=true on Windows) would make every hunk fail.
+*.patch text eol=lf
+# genrb input: keep byte-for-byte.
+data/**/*.txt text eol=lf

@@ -1,0 +1,8 @@
+# Build trees (one per CMake preset) and IDE state. Everything third-party,
+# including the fonts and the portable Python, is downloaded into build/.
+/build/
+/out/
+/.vs/
+/.vscode/
+/CMakeUserPresets.json
+*.user
