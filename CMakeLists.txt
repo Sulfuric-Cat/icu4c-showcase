@@ -13,6 +13,11 @@ option(ICU_SHOWCASE_WITH_LAYOUT
 option(ICU_SHOWCASE_BUILD_APP   "Build the ImGui application" ON)
 option(ICU_SHOWCASE_BUILD_TESTS "Build the unit tests (ctest)" ON)
 
+# Executables and DLLs of every target go to <build>/bin (plus /<Config> with
+# multi-config generators). With ICU_BUILD_SHARED on Windows the programs
+# then find the ICU DLLs next to themselves.
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
