@@ -1,0 +1,195 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Every job builds all dependencies from source (that is the point of the
+# project), so a run takes a while. Cancel superseded runs.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Windows: Visual Studio 2026 with the ClangCL toolset (primary) and MSVC.
+  # The windows-2025 image ships VS 2026 (18.x) and CMake >= 4.2, so the
+  # presets are used exactly as on a developer machine.
+  # ---------------------------------------------------------------------------
+  windows:
+    name: ${{ matrix.preset }}
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [windows-vs2026-clangcl, windows-vs2026-msvc]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        shell: pwsh
+        run: |
+          cmake --version
+          & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property catalog_productDisplayVersion
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+      - name: Build (Release)
+        run: cmake --build --preset ${{ matrix.preset }}-release
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }}-test
+      - name: No system copies of the dependencies in the executable
+        shell: pwsh
+        run: |
+          $exe = "build/${{ matrix.preset }}/bin/Release/icu4c-showcase.exe"
+          $dumpbin = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find "VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1
+          $imports = & $dumpbin /dependents $exe
+          $imports
+          if ($imports -match '(?i)\b(icu\w*|zlib\w*|libpng\w*|freetype\w*|harfbuzz\w*)\.dll') {
+            throw "the executable imports a third-party DLL: everything must be linked from our own static builds"
+          }
+
+  # Cross build for ARM64 on the x64 runner. The ARM64 programs cannot run
+  # here, so this checks the build only - in particular the nested host build
+  # of ICU's tools (genccode, genrb) in cmake/ICU.cmake.
+  windows-arm64-cross:
+    name: windows-vs2026-clangcl-arm64 (build only)
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake --preset windows-vs2026-clangcl-arm64
+      - name: Build (Release)
+        run: cmake --build --preset windows-vs2026-clangcl-arm64-release
+
+  # ---------------------------------------------------------------------------
+  # Linux: GCC and Clang.
+  # ---------------------------------------------------------------------------
+  linux:
+    name: ${{ matrix.preset }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: linux-gcc
+            cc: gcc-14
+            cxx: g++-14
+          - preset: linux-clang
+            cc: clang-18
+            cxx: clang++-18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Platform development files and build tools
+        # X11 / Wayland headers for GLFW are OS-provided platform files (the
+        # one allowed kind of system dependency). xvfb and Mesa's software
+        # renderer are only for the smoke run of the GUI below.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build xorg-dev libwayland-dev libxkbcommon-dev wayland-protocols \
+                                  xvfb libgl1-mesa-dri libglx-mesa0
+      - name: CMake 4.3.1 (the image has 3.31; the project needs >= 4.2)
+        run: |
+          curl -fsSL -o cmake.tar.gz https://github.com/Kitware/CMake/releases/download/v4.3.1/cmake-4.3.1-linux-x86_64.tar.gz
+          echo "208d76804009cbe8ec9aea0aa052c857c6e59bd289b43b9941c99324dc78b1d8  cmake.tar.gz" | sha256sum -c -
+          mkdir -p "$HOME/cmake" && tar -xzf cmake.tar.gz -C "$HOME/cmake" --strip-components=1
+          echo "$HOME/cmake/bin" >> "$GITHUB_PATH"
+      - name: Configure
+        run: |
+          cmake --version
+          cmake --preset ${{ matrix.preset }} -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+      - name: Build (Release)
+        run: cmake --build --preset ${{ matrix.preset }}-release
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }}-test
+      - name: No system libicu / libz / libpng / libfreetype / libharfbuzz
+        run: |
+          exe=build/${{ matrix.preset }}/bin/Release/icu4c-showcase
+          ldd "$exe"
+          if ldd "$exe" | grep -E 'libicu|libz\.|libpng|libfreetype|libharfbuzz'; then
+            echo "::error::the executable is linked against a system copy of a dependency that must be built from source"
+            exit 1
+          fi
+      - name: Smoke run of the GUI (software OpenGL, virtual display)
+        run: |
+          exe=build/${{ matrix.preset }}/bin/Release/icu4c-showcase
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1400x900x24" "$exe" --frames 5 --tab "Text pipeline" --screenshot smoke.png
+          test -s smoke.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-${{ matrix.preset }}
+          path: smoke.png
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # Option variants: shared ICU, and the build without the layout chain.
+  # ---------------------------------------------------------------------------
+  variants:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-gcc, shared ICU
+            os: ubuntu-24.04
+            preset: linux-gcc
+            options: -DICU_BUILD_SHARED=ON
+          - name: linux-gcc, without the layout chain
+            os: ubuntu-24.04
+            preset: linux-gcc
+            options: -DICU_SHOWCASE_WITH_LAYOUT=OFF
+          - name: windows-vs2026-clangcl, shared ICU
+            os: windows-2025
+            preset: windows-vs2026-clangcl
+            options: -DICU_BUILD_SHARED=ON
+    steps:
+      - uses: actions/checkout@v4
+      - name: Platform development files and CMake 4.3.1 (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build xorg-dev libwayland-dev libxkbcommon-dev wayland-protocols
+          curl -fsSL -o cmake.tar.gz https://github.com/Kitware/CMake/releases/download/v4.3.1/cmake-4.3.1-linux-x86_64.tar.gz
+          echo "208d76804009cbe8ec9aea0aa052c857c6e59bd289b43b9941c99324dc78b1d8  cmake.tar.gz" | sha256sum -c -
+          mkdir -p "$HOME/cmake" && tar -xzf cmake.tar.gz -C "$HOME/cmake" --strip-components=1
+          echo "$HOME/cmake/bin" >> "$GITHUB_PATH"
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }} ${{ matrix.options }}
+      - name: Build (Release)
+        run: cmake --build --preset ${{ matrix.preset }}-release
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }}-test
+
+  # ---------------------------------------------------------------------------
+  # macOS (Apple Silicon): Apple Clang.
+  # ---------------------------------------------------------------------------
+  macos:
+    name: macos-clang
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ninja and CMake 4.3.1
+        run: |
+          command -v ninja || brew install ninja
+          curl -fsSL -o cmake.tar.gz https://github.com/Kitware/CMake/releases/download/v4.3.1/cmake-4.3.1-macos-universal.tar.gz
+          echo "c21fe4ade82a6a236aae0b9fbd8263c7ac6824a3fb32d03594456e30b06f3b7f  cmake.tar.gz" | shasum -a 256 -c -
+          mkdir -p "$HOME/cmake" && tar -xzf cmake.tar.gz -C "$HOME/cmake" --strip-components=1
+          echo "$HOME/cmake/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+      - name: Configure
+        run: |
+          cmake --version
+          cmake --preset macos-clang
+      - name: Build (Release)
+        run: cmake --build --preset macos-clang-release
+      - name: Test
+        run: ctest --preset macos-clang-test
+      - name: No third-party dynamic libraries
+        run: |
+          exe=build/macos-clang/bin/Release/icu4c-showcase
+          otool -L "$exe"
+          if otool -L "$exe" | grep -E 'libicu|libz\.|libpng|libfreetype|libharfbuzz'; then
+            echo "::error::the executable is linked against a system copy of a dependency that must be built from source"
+            exit 1
+          fi
