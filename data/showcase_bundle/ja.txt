@@ -1,0 +1,11 @@
+ja {
+    greeting { "こんにちは" }
+    farewell { "さようなら" }
+    weekdays:array { "月", "火", "水", "木", "金", "土", "日" }
+    menu {
+        file { "ファイル" }
+        edit { "編集" }
+        help { "ヘルプ" }
+    }
+    inbox { "{count, plural, =0 {新着メッセージはありません} other {新着メッセージ #件}}" }
+}

@@ -1,0 +1,29 @@
+// ICU resource bundle source, compiled to root.res by genrb at build time
+// (icu_add_resource_bundle in cmake/ICU.cmake). UTF-8.
+//
+// "root" is the end of every fallback chain: a key that a locale bundle does
+// not define is taken from here.
+root {
+    // string (the default type)
+    greeting { "Hello" }
+    farewell { "Goodbye" }
+    app_name { "ICU4C Showcase" }       // not translated: always comes from root
+
+    // integer, integer vector, binary
+    answer:int { 42 }
+    primes:intvector { 2, 3, 5, 7, 11, 13 }
+    signature:bin { CAFEBABE }
+
+    // array (ordered, no keys)
+    weekdays:array { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" }
+
+    // table (keyed, can nest)
+    menu {
+        file { "File" }
+        edit { "Edit" }
+        help { "Help" }
+    }
+
+    // MessageFormat pattern kept as data
+    inbox { "{count, plural, =0 {No new messages} one {# new message} other {# new messages}}" }
+}

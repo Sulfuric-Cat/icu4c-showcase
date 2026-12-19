@@ -5,12 +5,17 @@
 function(showcase_add_test name source)
     cmake_parse_arguments(PARSE_ARGV 2 ARG "" "" "LIBRARIES")
     add_executable(${name} ${source} check.hpp)
-    target_link_libraries(${name} PRIVATE showcase_common ${ARG_LIBRARIES})
+    target_link_libraries(${name} PRIVATE showcase_demos ${ARG_LIBRARIES})
+    target_compile_definitions(${name} PRIVATE "ICU_SHOWCASE_BUNDLE_DIR=\"${ICU_SHOWCASE_BUNDLE_DIR}\"")
     set_target_properties(${name} PROPERTIES FOLDER "tests")
     add_test(NAME ${name} COMMAND ${name})
 endfunction()
 
 showcase_add_test(icu_build_test icu_build_test.cpp)
+showcase_add_test(text_test text_test.cpp)
+showcase_add_test(conversion_locale_test conversion_locale_test.cpp)
+showcase_add_test(format_test format_test.cpp)
+showcase_add_test(transform_test transform_test.cpp)
 
 if(ICU_SHOWCASE_WITH_LAYOUT)
     showcase_add_test(layout_build_test layout_build_test.cpp

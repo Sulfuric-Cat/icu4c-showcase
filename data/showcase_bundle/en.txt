@@ -1,0 +1,5 @@
+// English: identical to root, so it only needs to exist. An empty bundle
+// still matters: it makes "en" (and en_US, en_GB ...) resolve to en instead
+// of falling back to the default locale.
+en {
+}

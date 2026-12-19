@@ -20,14 +20,53 @@ set(SHOWCASE_DEMO_SOURCES
     demos/strings/unicode_string.cpp
     demos/strings/utf_iteration.cpp
     demos/strings/char_properties.cpp
+    demos/casemap/case_mapping.cpp
+    demos/normalization/normalization.cpp
+    demos/bidi/bidi.cpp
+    demos/breaks/breaks.cpp
+    demos/conversion/converters.cpp
+    demos/conversion/charset_detection.cpp
+    demos/locales/locale.cpp
+    demos/locales/resource_bundle.cpp
+    demos/collation/collator.cpp
+    demos/numbers/number_formatter.cpp
+    demos/numbers/legacy_number_formats.cpp
+    demos/datetime/calendars.cpp
+    demos/datetime/date_format.cpp
+    demos/messages/message_format.cpp
+    demos/translit/transliteration.cpp
+    demos/regex/regex.cpp
+    demos/security/security.cpp
+    demos/io/ustdio_demo.cpp
+    demos/internals/tries.cpp
 )
 add_library(showcase_demos STATIC ${SHOWCASE_DEMO_SOURCES})
 target_link_libraries(showcase_demos PUBLIC showcase_common)
+
+# --- custom resource bundle, compiled by genrb at build time --------------------
+# data/showcase_bundle/<locale>.txt -> <build>/showcase_bundle/<locale>.res
+# The directory is the bundle's "package name" for ures_open / ResourceBundle.
+set(ICU_SHOWCASE_BUNDLE_DIR "${CMAKE_BINARY_DIR}/showcase_bundle" CACHE INTERNAL "compiled resource bundle directory")
+icu_add_resource_bundle(showcase_bundle
+    SOURCE_DIRECTORY "${CMAKE_SOURCE_DIR}/data/showcase_bundle"
+    OUTPUT_DIRECTORY "${ICU_SHOWCASE_BUNDLE_DIR}"
+    LOCALES root en ko ja ar)
+add_dependencies(showcase_demos showcase_bundle)
 
 # --- application ---------------------------------------------------------------
 if(ICU_SHOWCASE_BUILD_APP)
     set(SHOWCASE_PANEL_SOURCES
         demos/strings/strings_panel.cpp
+        demos/casemap/casemap_panel.cpp
+        demos/bidi/bidi_panel.cpp
+        demos/conversion/conversion_panel.cpp
+        demos/locales/locales_panel.cpp
+        demos/collation/collation_panel.cpp
+        demos/numbers/numbers_panel.cpp
+        demos/datetime/datetime_panel.cpp
+        demos/messages/messages_panel.cpp
+        demos/translit/translit_panel.cpp
+        demos/security/security_panel.cpp
     )
     add_executable(icu4c-showcase
         app/main.cpp
@@ -36,7 +75,9 @@ if(ICU_SHOWCASE_BUILD_APP)
         app/ui.cpp
         ${SHOWCASE_PANEL_SOURCES})
     target_link_libraries(icu4c-showcase PRIVATE showcase_demos imgui::imgui glad::gl glfw)
-    target_compile_definitions(icu4c-showcase PRIVATE "ICU_SHOWCASE_FONT_DIR=\"${ICU_SHOWCASE_FONT_DIR}\"")
+    target_compile_definitions(icu4c-showcase PRIVATE
+        "ICU_SHOWCASE_FONT_DIR=\"${ICU_SHOWCASE_FONT_DIR}\""
+        "ICU_SHOWCASE_BUNDLE_DIR=\"${ICU_SHOWCASE_BUNDLE_DIR}\"")
     if(ICU_SHOWCASE_WITH_LAYOUT)
         # libpng is only used to save --screenshot files as PNG.
         target_link_libraries(icu4c-showcase PRIVATE PNG::PNG)

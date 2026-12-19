@@ -1,0 +1,11 @@
+ko {
+    greeting { "안녕하세요" }
+    farewell { "안녕히 가세요" }
+    weekdays:array { "월", "화", "수", "목", "금", "토", "일" }
+    menu {
+        file { "파일" }
+        edit { "편집" }
+        help { "도움말" }
+    }
+    inbox { "{count, plural, =0 {새 메시지 없음} other {새 메시지 #개}}" }
+}

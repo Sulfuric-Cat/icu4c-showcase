@@ -10,6 +10,7 @@
 
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include <unicode/unistr.h>
 #include <unicode/utypes.h>
@@ -31,5 +32,10 @@ std::string error_name(UErrorCode status);
 
 // "U+0041", "U+1F600".
 std::string code_point_label(UChar32 code_point);
+
+// The code points of a UTF-8 string, and the same as "U+0065 U+0301" text
+// (handy for showing invisible differences such as combining marks).
+std::vector<UChar32> code_points(std::string_view utf8);
+std::string code_point_list(std::string_view utf8);
 
 }  // namespace showcase

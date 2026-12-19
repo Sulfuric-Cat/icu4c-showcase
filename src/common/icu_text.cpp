@@ -3,6 +3,7 @@
 #include <cstdio>
 
 #include <unicode/stringpiece.h>
+#include <unicode/utf16.h>
 #include <unicode/utf8.h>
 
 namespace showcase {
@@ -43,6 +44,26 @@ std::string code_point_label(UChar32 code_point) {
     char buffer[16];
     std::snprintf(buffer, sizeof(buffer), "U+%04X", static_cast<unsigned>(code_point));
     return buffer;
+}
+
+std::vector<UChar32> code_points(std::string_view utf8) {
+    std::vector<UChar32> result;
+    const icu::UnicodeString text = from_utf8(utf8);
+    for (int32_t i = 0; i < text.length();) {
+        const UChar32 c = text.char32At(i);
+        i += U16_LENGTH(c);
+        result.push_back(c);
+    }
+    return result;
+}
+
+std::string code_point_list(std::string_view utf8) {
+    std::string out;
+    for (const UChar32 c : code_points(utf8)) {
+        if (!out.empty()) out += ' ';
+        out += code_point_label(c);
+    }
+    return out;
 }
 
 }  // namespace showcase
