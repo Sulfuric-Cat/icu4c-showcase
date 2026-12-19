@@ -1,0 +1,27 @@
+# Python modules installed into the PRIVATE interpreter that cmake/Python.cmake
+# downloads. Installed with:
+#
+#   python -I -m pip install --require-hashes --only-binary :all: -r <this file>
+#
+# --require-hashes makes pip refuse anything that is not listed here with a
+# matching SHA-256, including transitive dependencies, so every requirement
+# (and every wheel pip may pick for a supported host) is pinned below.
+#
+# Used by: glad2 (cmake/Glad.cmake) needs Jinja2, which needs MarkupSafe.
+#
+# To update: take the new hashes from https://pypi.org/project/<name>/#files
+# (the "view hashes" link of each wheel). The MarkupSafe wheels are the cp314
+# ones because cmake/Python.cmake pins CPython 3.14.
+
+jinja2==3.1.6 \
+    --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
+
+markupsafe==3.0.4 \
+    --hash=sha256:c1bc67752d5f21013cfe430df4062441714eab79f65a6a05e01505957e9c35fe \
+    --hash=sha256:7e1636da3d8dfc220b6dd10264db5f2b165e4888c4518594898fbe381049af8a \
+    --hash=sha256:a8e9f292fcda89b324f2f5c91d13f1424a153e40fc2756f38ee23b15835ff300 \
+    --hash=sha256:1caa2fa5a6184fb233153b35f654e6687bd555476f6170f29d8ee9be1a8b0af9 \
+    --hash=sha256:4cf3468d5ec187ffffcaca8e61929a37448f215dafc1386a12c750a72fe53634 \
+    --hash=sha256:52704c5d36eb6dda8866493decd61111fff86244c9b1ad225ca01b9e91e5970f
+# MarkupSafe hashes, in order: win_amd64, win_arm64, manylinux x86_64,
+# manylinux aarch64, macosx x86_64, macosx arm64.
