@@ -28,7 +28,9 @@ const Fonts& fonts() {
 
 static bool exists(const std::string& path) {
     std::error_code ignored;
-    return std::filesystem::exists(std::filesystem::u8path(path), ignored);
+    // The path is UTF-8; a char8_t string tells std::filesystem so (a plain
+    // std::string would be read in the system code page on Windows).
+    return std::filesystem::exists(std::filesystem::path(std::u8string(path.begin(), path.end())), ignored);
 }
 
 Fonts load_fonts(const std::string& directory, float size_pixels) {

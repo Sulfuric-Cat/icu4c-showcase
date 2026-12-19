@@ -123,6 +123,33 @@ void table(const char* id, std::initializer_list<const char*> headers,
     ImGui::EndTable();
 }
 
+bool locale_input(const char* label, std::string& locale) {
+    ImGui::PushID(label);
+    ImGui::SetNextItemWidth(170.0f);
+    bool changed = ImGui::InputText(label, &locale);
+    for (const char* preset : {"en", "en-GB", "de", "fr", "tr", "ru", "ar", "hi", "th", "ja", "ko", "zh"}) {
+        ImGui::SameLine(0.0f, 4.0f);
+        if (ImGui::SmallButton(preset)) {
+            locale = preset;
+            changed = true;
+        }
+    }
+    ImGui::PopID();
+    return changed;
+}
+
+std::vector<std::string> split_lines(const std::string& text) {
+    std::vector<std::string> lines;
+    size_t start = 0;
+    while (start <= text.size()) {
+        size_t end = text.find('\n', start);
+        if (end == std::string::npos) end = text.size();
+        if (end > start) lines.push_back(text.substr(start, end - start));
+        start = end + 1;
+    }
+    return lines;
+}
+
 void note(const char* text) {
     ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
     ImGui::PushTextWrapPos(0.0f);

@@ -34,6 +34,12 @@ void output(const char* id, const std::string& text, int lines = 4);
 void table(const char* id, std::initializer_list<const char*> headers,
            const std::vector<std::vector<std::string>>& rows, float max_height = 0.0f);
 
+// Narrow text input for a locale id plus quick-pick buttons.
+bool locale_input(const char* label, std::string& locale);
+
+// "a\nb\n" -> {"a", "b"} (empty lines dropped); for list-style inputs.
+std::vector<std::string> split_lines(const std::string& text);
+
 void note(const char* text);                // dimmed, wrapped
 void error(const std::string& message);     // red, wrapped; nothing if empty
 
