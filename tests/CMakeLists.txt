@@ -1,0 +1,18 @@
+# One small executable per area, registered with ctest. The tests only use the
+# pure functions of the demos (no window, no OpenGL), so they run headless.
+
+# showcase_add_test(<name> <source> [LIBRARIES <targets>...])
+function(showcase_add_test name source)
+    cmake_parse_arguments(PARSE_ARGV 2 ARG "" "" "LIBRARIES")
+    add_executable(${name} ${source} check.hpp)
+    target_link_libraries(${name} PRIVATE showcase_common ${ARG_LIBRARIES})
+    set_target_properties(${name} PROPERTIES FOLDER "tests")
+    add_test(NAME ${name} COMMAND ${name})
+endfunction()
+
+showcase_add_test(icu_build_test icu_build_test.cpp)
+
+if(ICU_SHOWCASE_WITH_LAYOUT)
+    showcase_add_test(layout_build_test layout_build_test.cpp
+        LIBRARIES ICU::lx harfbuzz::icu harfbuzz::harfbuzz Freetype::Freetype PNG::PNG ZLIB::ZLIB)
+endif()
