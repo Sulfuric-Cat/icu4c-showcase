@@ -21,6 +21,11 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+# No C++ modules here, so skip CMake's module dependency scan of every
+# source file. Besides saving time, clang-scan-deps 18 cannot parse a digit
+# separator in a preprocessor condition of ICU's utfiterator.h (the compiler
+# itself can).
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 # -----------------------------------------------------------------------------

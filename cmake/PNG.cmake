@@ -72,7 +72,14 @@ set(_png_definitions
     PNG_ARM_NEON_OPT=0 PNG_INTEL_SSE_OPT=0 PNG_MIPS_MSA_OPT=0 PNG_MIPS_MMI_OPT=0
     PNG_POWERPC_VSX_OPT=0 PNG_LOONGARCH_LSX_OPT=0 PNG_RISCV_RVV_OPT=0)
 
-string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _png_processor)
+# Target architecture: MSVC-style compilers report it in
+# CMAKE_C_COMPILER_ARCHITECTURE_ID. CMAKE_SYSTEM_PROCESSOR alone would be
+# wrong for "Visual Studio ... -A ARM64" on an x64 host (it stays AMD64).
+set(_png_processor "${CMAKE_SYSTEM_PROCESSOR}")
+if(CMAKE_C_COMPILER_ARCHITECTURE_ID)
+    set(_png_processor "${CMAKE_C_COMPILER_ARCHITECTURE_ID}")
+endif()
+string(TOLOWER "${_png_processor}" _png_processor)
 if(_png_processor MATCHES "^(amd64|x86_64|x64)$")
     list(APPEND _png_sources intel/intel_init.c intel/filter_sse2_intrinsics.c)
     list(REMOVE_ITEM _png_definitions PNG_INTEL_SSE_OPT=0)
