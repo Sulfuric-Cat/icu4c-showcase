@@ -27,10 +27,12 @@ inline int checks = 0;
 // This sends those reports to stderr instead, so the test just fails.
 inline const bool no_error_dialogs = [] {
 #ifdef _MSC_VER
+#ifdef _DEBUG   // the report functions only exist in the debug CRT
     for (int type : {_CRT_WARN, _CRT_ERROR, _CRT_ASSERT}) {
         _CrtSetReportMode(type, _CRTDBG_MODE_FILE);
         _CrtSetReportFile(type, _CRTDBG_FILE_STDERR);
     }
+#endif
     _set_error_mode(_OUT_TO_STDERR);
     _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
 #endif

@@ -38,7 +38,11 @@ int main() {
 
     // HarfBuzz core, and hb-ft (references FreeType from HarfBuzz).
     CHECK_EQ(std::string(hb_version_string()), std::string("15.2.0"));
-    CHECK(hb_ft_font_create_referenced != nullptr);
+    // Taking the address is enough to make the linker resolve hb-ft (and
+    // through it FreeType); "volatile" keeps the comparison from being
+    // folded away as always true.
+    hb_font_t* (*volatile create_font)(FT_Face) = hb_ft_font_create_referenced;
+    CHECK(create_font != nullptr);
 
     // hb-icu (references ICU from HarfBuzz).
     CHECK(hb_icu_get_unicode_funcs() != nullptr);
