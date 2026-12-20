@@ -75,7 +75,12 @@ jobs:
         run: |
           for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set "VSROOT=%%i"
           call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 || exit /b 1
+          rem The runner image also has a standalone LLVM earlier in PATH. Its
+          rem clang-cl is older than this Visual Studio's standard library
+          rem accepts (STL1000), so put the clang-cl bundled with VS first.
+          set "PATH=%VSROOT%\VC\Tools\Llvm\x64\bin;%PATH%"
           where clang-cl ninja cmake
+          clang-cl --version
           cmake --preset windows-ninja-clangcl || exit /b 1
           cmake --build --preset windows-ninja-clangcl-release || exit /b 1
           ctest --preset windows-ninja-clangcl-test || exit /b 1
