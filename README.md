@@ -31,7 +31,7 @@ build machine) a `-test` preset that tests the Release build.
 |---|---|
 | `windows-vs2026-clangcl` (primary) | Visual Studio 18 2026, x64, ClangCL toolset |
 | `windows-vs2026-msvc` | Visual Studio 18 2026, x64, MSVC v145 |
-| `windows-vs2026-clangcl-arm64` | Visual Studio 18 2026, ARM64, ClangCL (cross build on x64 hosts; no test preset) |
+| `windows-vs2026-clangcl-arm64` | Visual Studio 18 2026, ARM64, ClangCL (cross build on x64 hosts; no test preset). Needs the Visual Studio component "MSVC ARM64/ARM64EC build tools"; without it configure stops with "No CMAKE_C_COMPILER could be found" |
 | `windows-ninja-clangcl` | Ninja Multi-Config with `clang-cl` (run from a VS Developer Prompt, or VS Code). The first `clang-cl` on `PATH` is used; it must be the one bundled with Visual Studio, or at least as new as its standard library requires |
 | `linux-gcc`, `linux-clang` | Ninja Multi-Config with GCC / Clang |
 | `macos-clang` | Ninja Multi-Config with Apple Clang |
